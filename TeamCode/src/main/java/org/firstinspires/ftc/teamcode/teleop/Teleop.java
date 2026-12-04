@@ -8,6 +8,7 @@ import com.pedropathing.ivy.Scheduler;
 
 import org.firstinspires.ftc.teamcode.JoeRobot;
 import org.firstinspires.ftc.teamcode.data.Alliance;
+import org.firstinspires.ftc.teamcode.mechanisms.LauncherFlywheel;
 
 import dev.nextftc.robot.Telemetry;
 import dev.nextftc.robot.opmode.NextOpMode;
@@ -74,8 +75,8 @@ public class Teleop extends NextOpMode {
             joeRobot.setAlliance(Alliance.RED);
         }));
 
-        gp1.rightTrigger().isOver(.4).whileTrue(joeRobot.getIntake().forward());
-        gp1.rightTrigger().isUnder(.4).whileTrue(joeRobot.getIntake().stop());
+        gp1.rightTrigger().isOver(.2).whileTrue(joeRobot.getIntake().forward());
+        gp1.rightTrigger().isUnder(.2).whileTrue(joeRobot.getIntake().stop());
 
         gp1.leftTrigger().isOver(.4).whileTrue(joeRobot.getIntake().reverse());
         gp1.leftTrigger().isUnder(.4).whileTrue(joeRobot.getIntake().stop());
@@ -89,8 +90,11 @@ public class Teleop extends NextOpMode {
         gp2.leftTrigger().isOver(.4).whileTrue(joeRobot.reverseLaunch());
         gp2.leftTrigger().isUnder(.4).whileTrue(joeRobot.stopLauncher());
 
-        gp2.rightBumper().onTrue(joeRobot.getLauncher().increaseSpeed());
-        gp2.leftBumper().onTrue(joeRobot.getLauncher().decreaseSpeed());
+        gp2.rightBumper().onTrue(joeRobot.getLauncherFlywheel().increaseSpeed());
+        gp2.leftBumper().onTrue(joeRobot.getLauncherFlywheel().decreaseSpeed());
+
+        gp2.dpadUp().onTrue(instant(() ->joeRobot.getLauncherFlywheel().setTargetRPM(LauncherFlywheel.targetLongRPM)));
+        gp2.dpadDown().onTrue(instant(() ->joeRobot.getLauncherFlywheel().setTargetRPM(LauncherFlywheel.targetShortRPM)));
 
         gp2.x().onTrue(joeRobot.getTurret().goLeft());
         gp2.a().onTrue(joeRobot.getTurret().goHome());

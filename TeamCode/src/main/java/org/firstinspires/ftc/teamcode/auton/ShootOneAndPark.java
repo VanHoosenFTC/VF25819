@@ -7,8 +7,6 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -16,8 +14,6 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.JoeRobot;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -36,11 +32,11 @@ public class ShootOneAndPark extends NextOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, 270);
-    private final Pose path1 = poseFactory.of(56, 17, 270);
+    private final Pose path1 = poseFactory.of(56, 13, 270);
     private final Pose point2 = poseFactory.of(11.5195, 94.0241, 270);
     private final Pose point2Control1 = poseFactory.of(18, 40, 270);
 
-    public Path path1() {
+    public Path goToShoot() {
         return line(start, path1).linear(start,path1);
     }
 
@@ -55,14 +51,18 @@ public class ShootOneAndPark extends NextOpMode {
     public ShootOneAndPark(JoeRobot joeRobot) {
         super(joeRobot);
         this.joeRobot = joeRobot;
+        this.joeRobot.init().schedule();
         Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
         Scheduler.reset();
     }
 
     private Command autoRoutine() {
         return sequential(
                 // this is where we create our auton sequence
-                follow(follower, path1()),
+                follow(follower, goToShoot()),
                 joeRobot.launch(),
                 waitMs(7000),
                 joeRobot.stopLauncher(),
@@ -73,24 +73,6 @@ public class ShootOneAndPark extends NextOpMode {
 
     @Override
     public void disabledPeriodic() {
-        Scheduler.reset();
-
-        follower = Constants.create(hardwareMap);
-        follower.setPose(start);
-        follower.update();
-//        if (gamepad1.x) isRedAlliance = false;
-//        if (gamepad1.b) isRedAlliance = true;
-//
-//        if (!isRedAlliance) {
-//            poseFactory = PoseFactory.degrees();
-//            poseFactory.mirrorX(70.75);
-//        } else {
-//            poseFactory = PoseFactory.degrees();
-//        }
-//
-//        start = poseFactory.of(10, 132, 90);
-//        park = poseFactory.of(10, 120, -90);
-
         telemetry.addData("Selected Alliance is", isRedAlliance ? "red": "blue");
         telemetry.addData("Start coordinates", start.x() + ", " + start.y() + ", " + Math.toDegrees(start.heading()));
 

@@ -16,13 +16,13 @@ import dev.nextftc.robot.Telemetry;
 import dev.nextftc.units.measuretypes.Angle;
 
 @Configurable
-public class Launcher implements Mechanism {
+public class LauncherFlywheel implements Mechanism {
 
 
     // goBILDA 5203 Series 6000 RPM Motor (1:1 Ratio)
     private static final double MOTOR_TICKS_PER_REV = 28.0;
     private static final Angle ANGLE_PER_COUNT = Degrees.of(360.0 / MOTOR_TICKS_PER_REV);
-    private final NextMotor launcherMotor = new NextMotor(RobotController.controlHub(), Config.launcherMotor, ANGLE_PER_COUNT, 0.01);
+    private final NextMotor launcherMotor = new NextMotor(RobotController.expansionHub(), Config.launcherFlywheelMotor, ANGLE_PER_COUNT, 0.01);
     private final NextServo launcherServo = new NextServo(RobotController.controlHub(), Config.launcherServo, 0);
 
     // Tuning constants - Made public static so they appear in FTControl Panels
@@ -33,12 +33,20 @@ public class Launcher implements Mechanism {
     public static double POLLEN = 0.59;
     public static double NECTAR = 0.5;
 
-    public static double kP = 0.006; // Added for RPM drop recovery
-    public static double kV = 0.000165;
-    public static double kS = 0.06;
+    public static double kP = 0.003; // Added for RPM drop recovery
+    public static double kV = 0.000128;
+    public static double kS = 0.15;
 
     // Converted from a raw 0-1 power value to an actual RPM target
-    public static double targetRPM = 3200.0;
+    public static double targetLongRPM = 2300.0;
+
+    public static double targetShortRPM = 2100.0;
+
+    public double targetRPM = targetShortRPM;
+
+    public void setTargetRPM(double targetRPM) {
+        this.targetRPM = targetRPM;
+    }
 
     private double currentVelocity = 0.0;
     private double targetVelocity = 0.0;
@@ -47,8 +55,8 @@ public class Launcher implements Mechanism {
     private int freezeCounter = 0;
     private boolean isSpinningCommanded = false;
 
-    public Launcher() {
-        launcherMotor.setDirection(NextMotor.Direction.REVERSE);
+    public LauncherFlywheel() {
+        launcherMotor.setDirection(NextMotor.Direction.FORWARD);
 
         // Initial setup for velocity constants using builder methods
         launcherMotor.getVelocityConstants()
@@ -137,9 +145,9 @@ public class Launcher implements Mechanism {
         checkEncoderHealth();
 
         // LOGGING UPDATES FOR GRAPHING
-        Telemetry.log("Launcher shooting (RPM)", targetRPM);
-        Telemetry.log("Launcher Target (RPM)", targetVelocity);
-        Telemetry.log("Launcher Current (RPM)", currentVelocity);
+        Telemetry.log("Launcher Flywheel shooting (RPM)", targetRPM);
+        Telemetry.log("Launcher Flywheel Target (RPM)", targetVelocity);
+        Telemetry.log("Launcher Flywheel Current (RPM)", currentVelocity);
 
         isAtVelocity();
     }

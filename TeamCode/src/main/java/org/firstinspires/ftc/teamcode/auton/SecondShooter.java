@@ -43,6 +43,9 @@ public class SecondShooter extends NextOpMode {
 
     private boolean hasInitializedHardware = false;
 
+    // Flag to capture whether the tip was detected during the race command
+    private boolean hiveWasTipped = false;
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(60, 133, 90);
@@ -66,19 +69,23 @@ public class SecondShooter extends NextOpMode {
 
     private Command autoRoutine() {
         return sequential(
-                // 1. Follow path to score location
+                // 1. Reset state flag and follow path to score location
+                instant(() -> hiveWasTipped = false),
                 follow(follower, score()),
 
-                // 2. Wait up to 10 seconds for vision condition
+                // 2. Wait up to 14 seconds for vision condition.
+                //    If vision succeeds first, update the flag before exiting race.
                 race(
-                        waitUntil(() -> joeRobot.getVision().isAllianceHiveTiltedUp(selectedAlliance)),
-                        waitMs(18000)
+                        sequential(
+                                waitUntil(() -> joeRobot.getVision().isAllianceHiveTiltedUp(selectedAlliance)),
+                                instant(() -> hiveWasTipped = true)
+                        ),
+                        waitMs(14000)
                 ),
 
-                // 3. If hive is tilted up -> Launch then park
-                //    If timeout hit (false) -> Skip launch, go straight to park
+                // 3. Check saved flag state instead of re-reading vision sensor
                 conditional(
-                        () -> joeRobot.getVision().isAllianceHiveTiltedUp(selectedAlliance),
+                        () -> hiveWasTipped,
                         sequential(
                                 joeRobot.launch(),
                                 waitMs(5000),

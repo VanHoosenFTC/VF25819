@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.parallel;
@@ -14,12 +13,13 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
+import org.firstinspires.ftc.teamcode.mechanisms.LauncherFlywheel;
 import org.firstinspires.ftc.teamcode.mechanisms.Light;
 import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Flipper;
 import org.firstinspires.ftc.teamcode.mechanisms.FlowerPicker;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
-import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
+import org.firstinspires.ftc.teamcode.mechanisms.TransferFlywheel;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.Vision;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -40,7 +40,8 @@ public class JoeRobot implements NextRobot {
     private boolean wasAimed = false;
 
 //    private final Vision vision = new Vision();
-    private final Launcher launcher = new Launcher();
+    private final TransferFlywheel transferFlywheel = new TransferFlywheel();
+    private final LauncherFlywheel launcherFlywheel = new LauncherFlywheel();
     private final Light light = new Light();
     public FlowerPicker getFlowerPicker() {
         return flowerPicker;
@@ -53,7 +54,6 @@ public class JoeRobot implements NextRobot {
     private final Drivetrain drivetrain = new Drivetrain();
 
     private final Flipper flipper = new Flipper();
-
     private final Vision vision = new Vision();
 
     public Intake getIntake() {
@@ -70,8 +70,10 @@ public class JoeRobot implements NextRobot {
         return flipper;
     }
 
-    private static long launcherWait = 2000;
-    private static long indexDelay = 300;
+    private static long intakeStopTipe = 200;
+
+    private static long intakeLoadTime = 200;
+    private static long fireTime = 1200;
 
     public JoeRobot(){}
 
@@ -88,10 +90,12 @@ public class JoeRobot implements NextRobot {
         }
     }
 
-    public Launcher getLauncher() {
-        return launcher;
+    public TransferFlywheel getTransferFlywheel() {
+        return transferFlywheel;
     }
-
+    public LauncherFlywheel getLauncherFlywheel() {
+        return launcherFlywheel;
+    }
     public Turret getTurret() {
         return turret;
     }
@@ -151,47 +155,27 @@ public class JoeRobot implements NextRobot {
         );
     }
 
-    /**
-     * Helper command that opens the flipper when the launcher is at velocity,
-     * or toggles the flipper (close -> open) when velocity drops, looping continuously.
-     */
-    private Command ensureLauncherReadyAndFeed() {
+    public Command launch() {
         return sequential(
-                waitUntil(launcher::isAtVelocity), // Wait until speed recovered
-                flipper.open(),                     // Open flipper to feed ring/element
-                waitMs(100),                        // Short delay for mechanism positioning
-                waitUntil(() -> !launcher.isAtVelocity()), // Wait until launcher loses speed from firing
-                flipper.close(),                    // Close flipper to hold next piece
-                waitMs(100),
-                // Recursively repeat the check/cycle while launch is active
-                lazy(this::ensureLauncherReadyAndFeed)
-        );
-    }
-
-//    public Command launch() {
-//        return parallel(
-//                launcher.shoot(),
-//                intake.idle(),
-//                ensureLauncherReadyAndFeed()
-//        );
-//    }
-
-    public Command launch(){
-        return sequential(
-                launcher.shoot(),
-                waitUntil(launcher::isAtVelocity),
+                parallel(
+                    launcherFlywheel.shoot(),
+                    transferFlywheel.shoot()
+                ),// Keep flywheel spinning
+                waitUntil(launcherFlywheel::isAtVelocity),
                 flipper.open(),
-                intake.idle()
-
+                waitMs(intakeLoadTime),
+                parallel(
+                    intake.idle()
+                )
         );
-
     }
 
     public Command reverseLaunch(){
         return sequential(
                 flipper.open(),
                 waitMs(200),
-                launcher.reverse(),
+                transferFlywheel.reverse(),
+                launcherFlywheel.reverse(),
                 intake.reverse()
 
         );
@@ -200,7 +184,8 @@ public class JoeRobot implements NextRobot {
 
     public Command stopLauncher(){
         return sequential(
-                launcher.stopLauncher(),
+                transferFlywheel.stopLauncher(),
+                launcherFlywheel.stopLauncher(),
                 flipper.close(),
                 intake.stop()
         );
@@ -212,7 +197,8 @@ public class JoeRobot implements NextRobot {
     public Command trackAndWarmup() {
         return parallel(
                 turret.trackTarget(vision, this::getAlliance),
-                launcher.shoot()
+                transferFlywheel.shoot(),
+                launcherFlywheel.shoot()
         );
     }
 
@@ -221,7 +207,7 @@ public class JoeRobot implements NextRobot {
     @NonNull
     @Override
     public Set<Mechanism> getMechanisms() {
-        return Set.of(launcher,drivetrain, flipper, turret, vision, intake, flowerPicker, light);
+        return Set.of(transferFlywheel,drivetrain, flipper, turret, vision, intake, flowerPicker, light, launcherFlywheel);
     }
 
 }

@@ -31,7 +31,7 @@ import dev.nextftc.robot.opmode.NextOpMode;
 public class ExtraSpecial extends NextOpMode {
 
     public static final int SHOOT_TIME = 2200;
-    public static final int SHOT_ANGLE = 20;
+    public static final int SHOT_ANGLE = 21;
     public static final int PICK_TIME = 2000;
     public static final int PICKER_DOWN_TIME = 600;
     private JoeRobot joeRobot;
@@ -47,22 +47,22 @@ public class ExtraSpecial extends NextOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, 270);
-    private final Pose shootFirst = poseFactory.of(56, 23, 270);
-    private final Pose moveToFlowerOneStart = poseFactory.of(56, 23, 270);
-    private final Pose moveToFlowerOne = poseFactory.of(23, 34, 180);
-    private final Pose pickUpFlowerOneStart = poseFactory.of(23, 34, 180);
-    private final Pose pickUpFlowerOne = poseFactory.of(3, 34, 180);
-    private final Pose exitFlowerOnesStart = poseFactory.of(3, 34, 180);
-    private final Pose exitFlowerOnes = poseFactory.of(18, 23, 270);
-    private final Pose shootSecondStart = poseFactory.of(18, 23, 270);
-    private final Pose shootSecond = poseFactory.of(23, 122, 90);
-    private final Pose shootSecondControl1 = poseFactory.of(5, 115, 0);
-    private final Pose pickUpFlowerTwoStart = poseFactory.of(23, 122, 90);
-    private final Pose pickUpFlowerTwo = poseFactory.of(23, 131, 90);
-    private final Pose shootThirdStart = poseFactory.of(23, 131, 90);
-    private final Pose shootThird = poseFactory.of(23, 122, 90);
-    private final Pose parkStart = poseFactory.of(23, 122, 90);
-    private final Pose park = poseFactory.of(-10, 122, 90);
+    private final Pose shootFirst = poseFactory.of(56, 21, 270);
+    private final Pose moveToFlowerOneStart = poseFactory.of(56, 21, 270);
+    private final Pose moveToFlowerOne = poseFactory.of(23, 35, 180);
+    private final Pose pickUpFlowerOneStart = poseFactory.of(23, 35, 180);
+    private final Pose pickUpFlowerOne = poseFactory.of(2, 35, 180);
+    private final Pose exitFlowerOnesStart = poseFactory.of(2, 35, 180);
+    private final Pose exitFlowerOnes = poseFactory.of(43, 21, 270);
+    private final Pose shootSecondStart = poseFactory.of(43, 21, 270);
+    private final Pose shootSecond = poseFactory.of(24, 120, 90);
+    private final Pose shootSecondControl1 = poseFactory.of(0, 95, 0);
+    private final Pose pickUpFlowerTwoStart = poseFactory.of(24, 120, 90);
+    private final Pose pickUpFlowerTwo = poseFactory.of(24, 128, 90);
+    private final Pose shootThirdStart = poseFactory.of(24, 128, 90);
+    private final Pose shootThird = poseFactory.of(24, 120, 90);
+    private final Pose parkStart = poseFactory.of(24, 120, 90);
+    private final Pose park = poseFactory.of(-10, 119, 90);
 
     public Path shootFirst() {
         return Paths.line(start, shootFirst).linear(start, shootFirst);

@@ -40,7 +40,7 @@ public class LauncherFlywheel implements Mechanism {
     // Converted from a raw 0-1 power value to an actual RPM target
     public static double targetLongRPM = 2300.0;
 
-    public static double targetShortRPM = 2100.0;
+    public static double targetShortRPM = 2150.0;
 
     public double targetRPM = targetShortRPM;
 

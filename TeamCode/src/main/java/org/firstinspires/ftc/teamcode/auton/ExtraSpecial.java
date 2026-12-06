@@ -55,13 +55,13 @@ public class ExtraSpecial extends NextOpMode {
     private final Pose exitFlowerOnesStart = poseFactory.of(2, 35, 180);
     private final Pose exitFlowerOnes = poseFactory.of(43, 21, 270);
     private final Pose shootSecondStart = poseFactory.of(43, 21, 270);
-    private final Pose shootSecond = poseFactory.of(24, 120, 90);
+    private final Pose shootSecond = poseFactory.of(25, 120, 90);
     private final Pose shootSecondControl1 = poseFactory.of(0, 95, 0);
-    private final Pose pickUpFlowerTwoStart = poseFactory.of(24, 120, 90);
-    private final Pose pickUpFlowerTwo = poseFactory.of(24, 128, 90);
-    private final Pose shootThirdStart = poseFactory.of(24, 128, 90);
-    private final Pose shootThird = poseFactory.of(24, 120, 90);
-    private final Pose parkStart = poseFactory.of(24, 120, 90);
+    private final Pose pickUpFlowerTwoStart = poseFactory.of(25, 120, 90);
+    private final Pose pickUpFlowerTwo = poseFactory.of(25, 128, 90);
+    private final Pose shootThirdStart = poseFactory.of(25, 128, 90);
+    private final Pose shootThird = poseFactory.of(25, 120, 90);
+    private final Pose parkStart = poseFactory.of(25, 120, 90);
     private final Pose park = poseFactory.of(-10, 119, 90);
 
     public Path shootFirst() {

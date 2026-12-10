@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.data.Config;
 import dev.nextftc.hardware.RobotController;
 import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.robot.Mechanism;
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 
 @Configurable
 public class Intake implements Mechanism {

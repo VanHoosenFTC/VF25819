@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-import static dev.nextftc.robot.Telemetry.log;
+import static dev.nextftc.telemetry.Telemetry.log;
 import static dev.nextftc.units.Units.Degrees;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -300,4 +300,5 @@ public class Turret implements Mechanism {
             log("DIAG: Encoder Status", freezeCounter > 25 ? "⚠️ ENCODER FROZEN / DISCONNECTED" : "OK");
         }
     }
+
 }

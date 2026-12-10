@@ -18,7 +18,7 @@ import com.pedropathing.paths.Path;
 import org.firstinspires.ftc.teamcode.JoeRobot;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
@@ -52,7 +52,7 @@ public class ShootOneAndPark extends NextOpMode {
         super(joeRobot);
         this.joeRobot = joeRobot;
         this.joeRobot.init().schedule();
-        Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        //Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
@@ -64,7 +64,7 @@ public class ShootOneAndPark extends NextOpMode {
                 // this is where we create our auton sequence
                 follow(follower, goToShoot()),
                 joeRobot.launch(),
-                waitMs(7000),
+                waitMs(3000),
                 joeRobot.stopLauncher(),
                 follow(follower, path2())
 

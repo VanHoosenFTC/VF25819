@@ -32,6 +32,10 @@ public class Light implements Mechanism {
     }
 
     public Command setColor(double color) {
-        return instant(() -> this.color = color);
+        return instant(() -> {
+                this.color = color;
+                servo.setPosition(color);
+            }
+        );
     }
 }

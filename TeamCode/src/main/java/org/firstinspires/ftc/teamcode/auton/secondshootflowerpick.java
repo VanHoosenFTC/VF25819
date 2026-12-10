@@ -6,6 +6,7 @@ import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -25,12 +26,18 @@ import org.firstinspires.ftc.teamcode.JoeRobot;
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous
 public class secondshootflowerpick extends NextOpMode {
+
+    public static final int SHOOT_TIME = 1500;
+    public static final int SHOT_ANGLE = 21;
+    public static final int PICK_TIME = 2000;
+    public static final int PICKER_DOWN_TIME = 600;
+    public static final int GARDEN_PICKUP_TIME = 500;
 
     private JoeRobot joeRobot;
 
@@ -79,7 +86,7 @@ public class secondshootflowerpick extends NextOpMode {
     public secondshootflowerpick(@NonNull JoeRobot joeRobot) {
         super(joeRobot);
         this.joeRobot = joeRobot;
-        Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        //Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
         Scheduler.reset();
     }
 
@@ -88,6 +95,7 @@ public class secondshootflowerpick extends NextOpMode {
                 // 1. Reset state flag and follow path to score location
                 instant(() -> hiveWasTipped = false),
                 follow(follower, waitTip()),
+                joeRobot.warmUp(),
 
                 // 2. Wait up to 14 seconds for vision condition.
                 //    If vision succeeds first, update the flag before exiting race.
@@ -96,28 +104,32 @@ public class secondshootflowerpick extends NextOpMode {
                                 waitUntil(() -> joeRobot.getVision().isAllianceHiveTiltedUp(selectedAlliance)),
                                 instant(() -> hiveWasTipped = true)
                         ),
-                        waitMs(14000)
+                        waitMs(25000)
                 ),
 
                 // 3. Check saved flag state instead of re-reading vision sensor
                 conditional(
                         () -> hiveWasTipped,
                         sequential(
-                                waitMs(1000),
                                 joeRobot.launch(),
-                                waitMs(3000),
+                                waitMs(SHOOT_TIME),
                                 joeRobot.stopLauncher(),
-                                follow(follower, startgotoflower()),
-                                joeRobot.getFlowerPicker().down(),
-                                waitMs(2000),
+                                parallel(
+                                    follow(follower, startgotoflower()),
+                                    joeRobot.getFlowerPicker().down()
+                                ),
+                                waitMs(PICKER_DOWN_TIME),
                                 joeRobot.getIntake().forward(),
                                 follow(follower, gotoflower()),
-                                waitMs(2000),
-                                joeRobot.getIntake().stop(),
+                                waitMs(PICK_TIME),
+                                parallel(
+                                    joeRobot.getIntake().stop(),
+                                    joeRobot.warmUp()
+                                ),
                                 follow(follower, shootThe2nd()),
                                 joeRobot.getFlowerPicker().up(),
                                 joeRobot.launch(),
-                                waitMs(3000),
+                                waitMs(SHOOT_TIME),
                                 joeRobot.stopLauncher()
                         ),
                         instant(() -> {}) // Empty fallback command if timeout hit
@@ -143,6 +155,7 @@ public class secondshootflowerpick extends NextOpMode {
         }
 
         joeRobot.setAlliance(selectedAlliance);
+        joeRobot.updateAimIndicator();
 
         Telemetry.log("ALLIANCE SETTING", selectedAlliance == Alliance.BLUE ? "🔵 BLUE ALLIANCE" : "🔴 RED ALLIANCE");
         Telemetry.log("Press GP1 X for BLUE | Press GP1 B for RED", "");

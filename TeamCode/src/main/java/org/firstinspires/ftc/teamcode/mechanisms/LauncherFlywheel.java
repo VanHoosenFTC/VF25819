@@ -12,7 +12,7 @@ import dev.nextftc.hardware.RobotController;
 import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.hardware.actuators.NextServo;
 import dev.nextftc.robot.Mechanism;
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.units.measuretypes.Angle;
 
 @Configurable
@@ -44,8 +44,11 @@ public class LauncherFlywheel implements Mechanism {
 
     public double targetRPM = targetShortRPM;
 
-    public void setTargetRPM(double targetRPM) {
-        this.targetRPM = targetRPM;
+    private boolean adaptiveRPMEnabled = false;
+    private double adaptiveRPM = 2150.0;
+
+    public Command setTargetRPM(double targetRPM) {
+        return instant(() -> this.targetRPM = targetRPM);
     }
 
     private double currentVelocity = 0.0;
@@ -94,7 +97,7 @@ public class LauncherFlywheel implements Mechanism {
     public Command shoot() {
         return instant(() -> {
             isSpinningCommanded = true;
-            targetVelocity = targetRPM; // Sync target for the PID and telemetry graph
+            targetVelocity = getEffectiveRPM(); // Sync target for the PID and telemetry graph
 
             // Uses closed-loop PID control instead of raw open-loop throttle
             launcherMotor.setVelocitySetpoint(RotationsPerMinute.of(targetVelocity));
@@ -126,6 +129,46 @@ public class LauncherFlywheel implements Mechanism {
                 && Math.abs(currentVelocity - targetVelocity) <= TOLERANCE;
     }
 
+    public void setAdaptiveRPMEnabled(boolean enabled) {
+        if (adaptiveRPMEnabled == enabled) {
+            return;
+        }
+
+        adaptiveRPMEnabled = enabled;
+        updateRunningRPM();
+    }
+
+    public void setAdaptiveRPM(double rpm) {
+        adaptiveRPM = Double.isFinite(rpm)
+                ? Math.max(2150.0, Math.min(2450.0, rpm))
+                : 2150.0;
+
+        if (adaptiveRPMEnabled) {
+            updateRunningRPM();
+        }
+    }
+
+    public void resetTargetRPM() {
+        adaptiveRPMEnabled = false;
+        adaptiveRPM = targetShortRPM;
+        targetRPM = targetShortRPM;
+    }
+
+    public double getEffectiveRPM() {
+        return adaptiveRPMEnabled ? adaptiveRPM : targetRPM;
+    }
+
+    private void updateRunningRPM() {
+        if (isSpinningCommanded && targetVelocity > 0) {
+            double rpm = getEffectiveRPM();
+
+            if (targetVelocity != rpm) {
+                targetVelocity = rpm;
+                launcherMotor.setVelocitySetpoint(RotationsPerMinute.of(targetVelocity));
+            }
+        }
+    }
+
 
     /**
      * Called automatically every hardware loop.
@@ -145,7 +188,7 @@ public class LauncherFlywheel implements Mechanism {
         checkEncoderHealth();
 
         // LOGGING UPDATES FOR GRAPHING
-        Telemetry.log("Launcher Flywheel shooting (RPM)", targetRPM);
+        Telemetry.log("Launcher Flywheel shooting (RPM)", getEffectiveRPM());
         Telemetry.log("Launcher Flywheel Target (RPM)", targetVelocity);
         Telemetry.log("Launcher Flywheel Current (RPM)", currentVelocity);
 

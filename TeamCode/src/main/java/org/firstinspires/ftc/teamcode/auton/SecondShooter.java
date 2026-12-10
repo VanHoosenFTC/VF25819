@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
@@ -63,7 +63,7 @@ public class SecondShooter extends NextOpMode {
     public SecondShooter(@NonNull JoeRobot joeRobot) {
         super(joeRobot);
         this.joeRobot = joeRobot;
-        Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        //Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
         Scheduler.reset();
     }
 
@@ -118,6 +118,7 @@ public class SecondShooter extends NextOpMode {
         }
 
         joeRobot.setAlliance(selectedAlliance);
+        joeRobot.updateAimIndicator();
 
         // Prominent Telemetry check on Driver Station screen during Init
         Telemetry.log("ALLIANCE SETTING", selectedAlliance == Alliance.BLUE ? "🔵 BLUE ALLIANCE" : "🔴 RED ALLIANCE");

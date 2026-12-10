@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.JoeRobot;
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.mechanisms.LauncherFlywheel;
 
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextOpMode;
 import dev.nextftc.robot.opmode.NextTeleop;
 import dev.nextftc.robot.triggers.CommandGamepad;
@@ -25,7 +25,7 @@ public class Teleop extends NextOpMode {
     public Teleop(JoeRobot joeRobot) {
         super(joeRobot);
         this.joeRobot = joeRobot;
-        Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        //Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         Scheduler.reset();
     }
@@ -46,10 +46,12 @@ public class Teleop extends NextOpMode {
         }
 
         joeRobot.setAlliance(selectedAlliance);
+        joeRobot.updateAimIndicator();
+        JoeRobot.adaptiveRPMEnabled = true;
 
         // Prominent Telemetry check on Driver Station screen during Init
         Telemetry.log("ALLIANCE SETTING", selectedAlliance == Alliance.BLUE ? "🔵 BLUE ALLIANCE" : "🔴 RED ALLIANCE");
-        Telemetry.log("Press GP1 X for BLUE | Press GP1 B for RED", "");
+        Telemetry.log("Press Back and X for BLUE | Press Back and B for RED", "");
     }
 
     @Override
@@ -93,22 +95,29 @@ public class Teleop extends NextOpMode {
         gp2.rightBumper().onTrue(joeRobot.getLauncherFlywheel().increaseSpeed());
         gp2.leftBumper().onTrue(joeRobot.getLauncherFlywheel().decreaseSpeed());
 
-        gp2.dpadUp().onTrue(instant(() ->joeRobot.getLauncherFlywheel().setTargetRPM(LauncherFlywheel.targetLongRPM)));
-        gp2.dpadDown().onTrue(instant(() ->joeRobot.getLauncherFlywheel().setTargetRPM(LauncherFlywheel.targetShortRPM)));
+        gp2.dpadUp().onTrue(joeRobot.getLauncherFlywheel().setTargetRPM(LauncherFlywheel.targetLongRPM));
+        gp2.dpadDown().onTrue(joeRobot.getLauncherFlywheel().setTargetRPM(LauncherFlywheel.targetShortRPM));
 
         gp2.x().onTrue(joeRobot.getTurret().goLeft());
         gp2.a().onTrue(joeRobot.getTurret().goHome());
         gp2.b().onTrue(joeRobot.getTurret().goRight());
 
-        // Hold Y on GP2 to auto-track whichever alliance Hive is in view
-        gp2.y().whileTrue(joeRobot.trackAndWarmup());
+        // make y a toggle for our aiming
+        gp2.y().toggleOnTrue(joeRobot.trackAndWarmup());
+
+        gp2.back().onTrue(instant(() ->
+                JoeRobot.adaptiveRPMEnabled = !JoeRobot.adaptiveRPMEnabled
+        ));
     }
 
     @Override
     public void periodic() {
         joeRobot.updateAimIndicator();
+        joeRobot.updateAdaptiveRPM();
+        Telemetry.log("Adaptive RPM", JoeRobot.adaptiveRPMEnabled ? "ON" : "OFF");
         Telemetry.log("Alliance", joeRobot.getAlliance());
         Telemetry.log("Turret current position", joeRobot.getTurret().getTurretMotor().getEncoderPosition().into(Degrees));
+        Telemetry.log("ALLIANCE SETTING", selectedAlliance == Alliance.BLUE ? "🔵 BLUE ALLIANCE" : "🔴 RED ALLIANCE");
     }
 
     @Override

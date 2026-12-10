@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.JoeRobot;
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
@@ -48,59 +48,37 @@ public class CoachSpecial extends NextOpMode {
     private boolean hiveWasTipped = false;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 270);
-    private final Pose shootFirst = poseFactory.of(56, 23, 270);
-    private final Pose moveToFlowerOneStart = poseFactory.of(56, 23, 270);
-    private final Pose moveToFlowerOne = poseFactory.of(23, 34, 180);
-    private final Pose pickUpFlowerOneStart = poseFactory.of(23, 34, 180);
-    private final Pose pickUpFlowerOne = poseFactory.of(3, 34, 180);
-    private final Pose exitFlowerOnesStart = poseFactory.of(3, 34, 180);
-    private final Pose exitFlowerOnes = poseFactory.of(10, 34, 180);
-    private final Pose shootSecondStart = poseFactory.of(10, 34, 180);
-    private final Pose shootSecond = poseFactory.of(23, 122, 90);
-    private final Pose shootSecondControl1 = poseFactory.of(5, 115, 0);
-    private final Pose pickUpFlowerTwoStart = poseFactory.of(23, 122, 90);
-    private final Pose pickUpFlowerTwo = poseFactory.of(23, 131, 90);
-    private final Pose shootThirdStart = poseFactory.of(23, 131, 90);
-    private final Pose shootThird = poseFactory.of(23, 122, 90);
-    private final Pose parkStart = poseFactory.of(23, 122, 90);
-    private final Pose park = poseFactory.of(-10, 122, 90);
-
+    private final Pose start = poseFactory.of(32, 7, 270);
+    private final Pose shootFirst = poseFactory.of(32, 15, 240);
+    private final Pose gardenPickupStart = poseFactory.of(32, 15, 240);
+    private final Pose gardenPickup = poseFactory.of(-2, -6, 180);
+    private final Pose gardenBackup = poseFactory.of(-1, -6, 180);
+    private final Pose gardenPickupControl1 = poseFactory.of(25, -4, 0);
+    private final Pose point3Start = poseFactory.of(-2, -6, 180);
+    private final Pose point3 = poseFactory.of(32, 15, 240);
     public Path shootFirst() {
-        return Paths.line(start, shootFirst).linear(start, shootFirst);
+        return Paths.line(start, shootFirst).linear(start, shootFirst).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
     }
 
-    public Path moveToFlowerOne() {
-        return Paths.line(moveToFlowerOneStart, moveToFlowerOne).linear(moveToFlowerOneStart, moveToFlowerOne);
+    public Path gardenPickup() {
+        return Paths.curve(gardenPickupStart, gardenPickupControl1, gardenPickup).linear(gardenPickupStart, gardenPickup).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
     }
 
-    public Path pickUpFlowerOne() {
-        return Paths.line(pickUpFlowerOneStart, pickUpFlowerOne).linear(pickUpFlowerOneStart, pickUpFlowerOne);
+    public Path gardenBackup() {
+        return Paths.line(gardenPickup, gardenBackup).linear(gardenPickup, gardenBackup).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
     }
 
-    public Path exitFlowerOne() {
-        return Paths.line(exitFlowerOnesStart, exitFlowerOnes).linear(exitFlowerOnesStart, exitFlowerOnes);
+    public Path gardenPickup2() {
+        return Paths.line(gardenBackup, gardenPickup).linear(gardenBackup, gardenPickup).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
     }
 
-    public Path shootSecond() {
-        return Paths.curve(shootSecondStart, shootSecondControl1, shootSecond).linear(shootSecondStart, shootSecond);
-    }
-
-    public Path pickUpFlowerTwo() {
-        return Paths.line(pickUpFlowerTwoStart, pickUpFlowerTwo).linear(pickUpFlowerTwoStart, pickUpFlowerTwo);
-    }
-
-    public Path shootThird() {
-        return Paths.line(shootThirdStart, shootThird).linear(shootThirdStart, shootThird);
-    }
-
-    public Path park() {
-        return Paths.line(parkStart, park).linear(parkStart, park);
+    public Path exitGarden() {
+        return Paths.line(point3Start, point3).linear(point3Start, point3).with(Constants.foresightConfig.maxPathSpeed.at(1.0));
     }
     public CoachSpecial(@NonNull JoeRobot joeRobot) {
         super(joeRobot);
         this.joeRobot = joeRobot;
-        Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        //Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
         Scheduler.reset();
     }
 
@@ -113,39 +91,15 @@ public class CoachSpecial extends NextOpMode {
                 joeRobot.launch(),
                 waitMs(SHOOT_TIME),
                 joeRobot.stopLauncher(),
-                follow(follower, moveToFlowerOne()),
-                joeRobot.getFlowerPicker().down(),
-                waitMs(PICKER_DOWN_TIME),
                 joeRobot.getIntake().forward(),
-                follow(follower, pickUpFlowerOne()),
-                waitMs(PICK_TIME),
-                follow(follower, exitFlowerOne()),
-                parallel(
-                        joeRobot.getIntake().stop(),
-                        joeRobot.getFlowerPicker().up(),
-                        joeRobot.getTurret().moveToAngle(-SHOT_ANGLE)
-                ),
-                follow(follower, shootSecond()),
-                joeRobot.launch(),
-                waitMs(SHOOT_TIME),
-                joeRobot.stopLauncher(),
-                joeRobot.getFlowerPicker().down(),
-                waitMs(PICKER_DOWN_TIME),
-                joeRobot.getIntake().forward(),
-                follow(follower, pickUpFlowerTwo()),
-                waitMs(PICK_TIME),
-                follow(follower, shootThird()),
-                parallel(
-                        joeRobot.getIntake().stop(),
-                        joeRobot.getFlowerPicker().up(),
-                        joeRobot.getTurret().moveToAngle(-SHOT_ANGLE)
-                ),
-                // add if the launcher fires too quickly
-                // waitMs(500),
-                joeRobot.launch(),
-                waitMs(SHOOT_TIME),
-                joeRobot.stopLauncher(),
-                follow(follower, park())
+                follow(follower, gardenPickup()),
+                waitMs(500),
+                follow(follower, gardenBackup()),
+                follow(follower, gardenPickup2()),
+                waitMs(500),
+                follow(follower, exitGarden()),
+                joeRobot.getIntake().stop()
+
 
 
 
@@ -204,6 +158,7 @@ public class CoachSpecial extends NextOpMode {
         }
 
         joeRobot.setAlliance(selectedAlliance);
+        joeRobot.updateAimIndicator();
 
         Telemetry.log("ALLIANCE SETTING", selectedAlliance == Alliance.BLUE ? "🔵 BLUE ALLIANCE" : "🔴 RED ALLIANCE");
         Telemetry.log("Press GP1 X for BLUE | Press GP1 B for RED", "");

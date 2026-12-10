@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.JoeRobot;
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import dev.nextftc.robot.Telemetry;
+import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
@@ -98,7 +98,7 @@ public class ExtraSpecial extends NextOpMode {
     public ExtraSpecial(@NonNull JoeRobot joeRobot) {
         super(joeRobot);
         this.joeRobot = joeRobot;
-        Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        //Telemetry.addBackend(PanelsTelemetry.INSTANCE.getFtcTelemetry());
         Scheduler.reset();
     }
 
@@ -220,6 +220,7 @@ public class ExtraSpecial extends NextOpMode {
         }
 
         joeRobot.setAlliance(selectedAlliance);
+        joeRobot.updateAimIndicator();
 
         Telemetry.log("ALLIANCE SETTING", selectedAlliance == Alliance.BLUE ? "🔵 BLUE ALLIANCE" : "🔴 RED ALLIANCE");
         Telemetry.log("Press GP1 X for BLUE | Press GP1 B for RED", "");

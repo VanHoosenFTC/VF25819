@@ -140,7 +140,7 @@ public class LauncherFlywheel implements Mechanism {
 
     public void setAdaptiveRPM(double rpm) {
         adaptiveRPM = Double.isFinite(rpm)
-                ? Math.max(2150.0, Math.min(2450.0, rpm))
+                ? Math.max(2150.0, Math.min(2600.0, rpm))
                 : 2150.0;
 
         if (adaptiveRPMEnabled) {

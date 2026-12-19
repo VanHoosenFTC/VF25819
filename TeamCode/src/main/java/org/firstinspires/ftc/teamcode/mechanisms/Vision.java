@@ -47,13 +47,14 @@ public class Vision implements Mechanism {
     // =================================================
 
     private static final double MIN_RPM = 2150.0;
-    private static final double MAX_RPM = 2450.0;
+    private static final double MAX_RPM = 2550.0;
 
     public static double CLOSE_RPM = 2150.0;
     public static double MEDIUM_CLOSE_RPM = 2200.0;
     public static double MEDIUM_RPM = 2250.0;
     public static double LONG_RPM = 2375.0;
     public static double FAR_RPM = 2450.0;
+    public static double REALLY_FAR_RPM = 2525.0;
 
     // =================================================
     // DISTANCE THRESHOLDS
@@ -64,8 +65,10 @@ public class Vision implements Mechanism {
 
     public static double MEDIUM_CLOSE_DISTANCE = 69.0;
     public static double MEDIUM_DISTANCE = 74.0;
-    public static double LONG_DISTANCE = 80.0;
-    public static double FAR_DISTANCE = 86.0;
+    public static double LONG_DISTANCE = 79.0;
+    public static double FAR_DISTANCE = 83.0;
+    public static double REALLY_FAR_DISTANCE = 87.0;
+
 
     // =================================================
     // DISTANCE VALIDATION
@@ -668,7 +671,8 @@ public class Vision implements Mechanism {
                 MEDIUM_CLOSE_DISTANCE,
                 MEDIUM_DISTANCE,
                 LONG_DISTANCE,
-                FAR_DISTANCE
+                FAR_DISTANCE,
+                REALLY_FAR_DISTANCE
         };
 
         double[] speeds = {
@@ -676,7 +680,8 @@ public class Vision implements Mechanism {
                 MEDIUM_CLOSE_RPM,
                 MEDIUM_RPM,
                 LONG_RPM,
-                FAR_RPM
+                FAR_RPM,
+                REALLY_FAR_RPM
         };
 
         // Validate live Panels configuration.

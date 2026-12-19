@@ -80,8 +80,8 @@ public class Teleop extends NextOpMode {
         gp1.rightTrigger().isOver(.2).whileTrue(joeRobot.getIntake().forward());
         gp1.rightTrigger().isUnder(.2).whileTrue(joeRobot.getIntake().stop());
 
-        gp1.leftTrigger().isOver(.4).whileTrue(joeRobot.getIntake().reverse());
-        gp1.leftTrigger().isUnder(.4).whileTrue(joeRobot.getIntake().stop());
+        gp1.leftTrigger().isOver(.4).whileTrue(joeRobot.reverseLaunch());
+        gp1.leftTrigger().isUnder(.4).whileTrue(joeRobot.stopLauncher());
         gp1.dpadUp().onTrue(joeRobot.getFlowerPicker().up());
         gp1.dpadDown().onTrue(joeRobot.getFlowerPicker().down());
 

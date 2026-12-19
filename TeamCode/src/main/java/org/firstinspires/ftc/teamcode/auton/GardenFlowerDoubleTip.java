@@ -30,7 +30,7 @@ import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 import dev.nextftc.telemetry.Telemetry;
 
-@NextAutonomous
+@NextAutonomous(group = "High Side")
 public class GardenFlowerDoubleTip extends NextOpMode {
 
     public static final int SHOOT_TIME = 1500;
@@ -53,21 +53,21 @@ public class GardenFlowerDoubleTip extends NextOpMode {
     private final Pose start = poseFactory.of(32, 7, 270);
     private final Pose shootFirst = poseFactory.of(32, 15, 240);
     private final Pose gardenPickupStart = poseFactory.of(32, 15, 240);
-    private final Pose gardenPickup = poseFactory.of(-2, -6, 180);
-    private final Pose gardenBackup = poseFactory.of(-1, -6, 180);
+    private final Pose gardenPickup = poseFactory.of(-7, -6, 180);
+    private final Pose gardenBackup = poseFactory.of(-6, -6, 180);
     private final Pose gardenPickupControl1 = poseFactory.of(25, -4, 0);
-    private final Pose shootSecondStart = poseFactory.of(-2, -6, 180);
+    private final Pose shootSecondStart = poseFactory.of(-7, -6, 180);
     private final Pose shootSecond = poseFactory.of(32, 15, 240);;
     private final Pose goToFlowerStart = poseFactory.of(32, 15, 240);;
     private final Pose goToFlower = poseFactory.of(13, 36, 180);
     private final Pose pickUpFlowerStart = poseFactory.of(13, 36, 180);
-    private final Pose pickUpFlower = poseFactory.of(1, 36, 180);
-    private final Pose exitFlowerStart = poseFactory.of(1, 36, 180);
+    private final Pose pickUpFlower = poseFactory.of(-5, 36, 180);
+    private final Pose exitFlowerStart = poseFactory.of(-5, 36, 180);
     private final Pose exitFlower = poseFactory.of(5, 36, 180);
     private final Pose shootThirdStart = poseFactory.of(5, 36, 180);
     private final Pose shootThird = poseFactory.of(32, 15, 240);;
     private final Pose parkStart = poseFactory.of(32, 15, 240);;
-    private final Pose park = poseFactory.of(1, 98, 270);
+    private final Pose park = poseFactory.of(1, 93, 270);
     private final Pose parkControl1 = poseFactory.of(13, 40, 0);
 
     public Path shootFirst() {
@@ -183,10 +183,10 @@ public class GardenFlowerDoubleTip extends NextOpMode {
         if (!hasInitializedHardware) {
             follower = Constants.create(hardwareMap);
             follower.setPose(start);
-            follower.update();
             joeRobot.init().schedule();
             hasInitializedHardware = true;
         }
+        follower.update();
 
         if (gamepad1.x) {
             selectedAlliance = Alliance.BLUE;

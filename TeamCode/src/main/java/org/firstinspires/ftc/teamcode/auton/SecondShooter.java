@@ -32,7 +32,7 @@ import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
-@NextAutonomous
+@NextAutonomous(group = "Low Side")
 public class SecondShooter extends NextOpMode {
 
     private JoeRobot joeRobot;
@@ -105,10 +105,10 @@ public class SecondShooter extends NextOpMode {
         if (!hasInitializedHardware) {
             follower = Constants.create(hardwareMap);
             follower.setPose(start);
-            follower.update();
             joeRobot.init().schedule();
             hasInitializedHardware = true;
         }
+        follower.update();
 
         // Press B for Red or X for Blue on Gamepad 1 before pressing Play
         if (gamepad1.x) {

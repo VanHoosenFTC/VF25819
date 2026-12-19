@@ -29,14 +29,13 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
-
-@NextAutonomous
+@NextAutonomous(group = "Low Side")
 public class secondshootflowerpick extends NextOpMode {
 
     public static final int SHOOT_TIME = 1500;
     public static final int SHOT_ANGLE = 21;
     public static final int PICK_TIME = 2000;
-    public static final int PICKER_DOWN_TIME = 600;
+    public static final int PICKER_DOWN_TIME = 100;
     public static final int GARDEN_PICKUP_TIME = 500;
 
     private JoeRobot joeRobot;
@@ -111,6 +110,7 @@ public class secondshootflowerpick extends NextOpMode {
                 conditional(
                         () -> hiveWasTipped,
                         sequential(
+                                waitMs(750),
                                 joeRobot.launch(),
                                 waitMs(SHOOT_TIME),
                                 joeRobot.stopLauncher(),
@@ -118,7 +118,7 @@ public class secondshootflowerpick extends NextOpMode {
                                     follow(follower, startgotoflower()),
                                     joeRobot.getFlowerPicker().down()
                                 ),
-                                waitMs(PICKER_DOWN_TIME),
+                                //waitMs(PICKER_DOWN_TIME),
                                 joeRobot.getIntake().forward(),
                                 follow(follower, gotoflower()),
                                 waitMs(PICK_TIME),
@@ -143,10 +143,10 @@ public class secondshootflowerpick extends NextOpMode {
         if (!hasInitializedHardware) {
             follower = Constants.create(hardwareMap);
             follower.setPose(start);
-            follower.update();
             joeRobot.init().schedule();
             hasInitializedHardware = true;
         }
+        follower.update();
 
         if (gamepad1.x) {
             selectedAlliance = Alliance.BLUE;

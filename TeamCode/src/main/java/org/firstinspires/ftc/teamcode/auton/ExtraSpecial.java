@@ -27,7 +27,7 @@ import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
-@NextAutonomous
+@NextAutonomous(group = "High Side")
 public class ExtraSpecial extends NextOpMode {
 
     public static final int SHOOT_TIME = 2200;
@@ -51,18 +51,20 @@ public class ExtraSpecial extends NextOpMode {
     private final Pose moveToFlowerOneStart = poseFactory.of(56, 21, 270);
     private final Pose moveToFlowerOne = poseFactory.of(23, 35, 180);
     private final Pose pickUpFlowerOneStart = poseFactory.of(23, 35, 180);
-    private final Pose pickUpFlowerOne = poseFactory.of(2, 35, 180);
-    private final Pose exitFlowerOnesStart = poseFactory.of(2, 35, 180);
+    private final Pose pickUpFlowerOne = poseFactory.of(1, 35, 180);
+    private final Pose exitFlowerOnesStart = poseFactory.of(1, 35, 180);
     private final Pose exitFlowerOnes = poseFactory.of(43, 21, 270);
     private final Pose shootSecondStart = poseFactory.of(43, 21, 270);
     private final Pose shootSecond = poseFactory.of(25, 120, 90);
     private final Pose shootSecondControl1 = poseFactory.of(0, 95, 0);
     private final Pose pickUpFlowerTwoStart = poseFactory.of(25, 120, 90);
-    private final Pose pickUpFlowerTwo = poseFactory.of(25, 128, 90);
+    private final Pose pickUpFlowerTwo = poseFactory.of(25, 128.5, 90);
     private final Pose shootThirdStart = poseFactory.of(25, 128, 90);
     private final Pose shootThird = poseFactory.of(25, 120, 90);
-    private final Pose parkStart = poseFactory.of(25, 120, 90);
-    private final Pose park = poseFactory.of(-10, 119, 90);
+    private final Pose parkStart = poseFactory.of(25, 118, 90);
+    private final Pose park = poseFactory.of(13, 96, 90);
+
+    private final Pose parkend = poseFactory.of(-10, 93, 90);
 
     public Path shootFirst() {
         return Paths.line(start, shootFirst).linear(start, shootFirst);
@@ -95,6 +97,10 @@ public class ExtraSpecial extends NextOpMode {
     public Path park() {
         return Paths.line(parkStart, park).linear(parkStart, park);
     }
+
+    public Path parkend() {
+        return Paths.line(park, parkend).linear(park, parkend);
+    }
     public ExtraSpecial(@NonNull JoeRobot joeRobot) {
         super(joeRobot);
         this.joeRobot = joeRobot;
@@ -104,9 +110,7 @@ public class ExtraSpecial extends NextOpMode {
 
     private Command autoRoutine() {
         return sequential(
-                // 1. Reset state flag and follow path to score location
                 instant(() -> hiveDidNotTip = false),
-                // shoot the pre-load
                 follow(follower, shootFirst()),
                 joeRobot.launch(),
                 waitMs(SHOOT_TIME),
@@ -161,7 +165,8 @@ public class ExtraSpecial extends NextOpMode {
                 joeRobot.launch(),
                 waitMs(SHOOT_TIME),
                 joeRobot.stopLauncher(),
-                follow(follower, park())
+                follow(follower, park()),
+                follow(follower, parkend())
 
 
 
@@ -208,10 +213,10 @@ public class ExtraSpecial extends NextOpMode {
         if (!hasInitializedHardware) {
             follower = Constants.create(hardwareMap);
             follower.setPose(start);
-            follower.update();
             joeRobot.init().schedule();
             hasInitializedHardware = true;
         }
+        follower.update();
 
         if (gamepad1.x) {
             selectedAlliance = Alliance.BLUE;
